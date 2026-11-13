@@ -1,7 +1,7 @@
 <script setup>
 import RecipeLayout from '../Components/RecipeLayout.vue'
 import RecipeList from '../Components/RecipeList.vue';
-import { Link }  from '@inertiajs/vue3';
+import {Link} from '@inertiajs/vue3';
 import UserReputation from "../Components/UserReputation.vue";
 
 const props = defineProps({
@@ -19,7 +19,7 @@ const props = defineProps({
                             <div class='p-4 rounded-md dark:bg-gray-900 bg-gray-100 font-semibold hidden xl:flex'>
                                 <img :src="route('image.users', user.image_path)" class='w-20 max-w-20'>
                                 <div>
-                                    <h2 class='text-xl font-bold'><Link :href="route('users.show', user)">{{ user.user.username ?? 'Username' }}</Link></h2>
+                                    <h2 class='text-xl font-bold'><Link :href="route('users.show', user)">{{ user.username ?? 'Username' }}</Link></h2>
                                     <UserReputation :reputation="user.reputation"/>
                                 </div>
                             </div>

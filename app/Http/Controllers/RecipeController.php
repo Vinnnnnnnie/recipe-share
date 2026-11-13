@@ -29,7 +29,7 @@ class RecipeController extends Controller {
 
 	public function scrollableRecipeList() {
 		return Inertia::scroll(
-			fn() => Recipe::with(
+			fn () => Recipe::with(
 				[
 					'user',
 					'comments' => function ($query): void {
@@ -58,7 +58,7 @@ class RecipeController extends Controller {
 	}
 
 	public function show(Recipe $recipe) {
-		$recipe->load('user', 'comments.user', 'tags', 'ingredients', 'steps');
+		$recipe->load('user', 'comments.user', 'ingredients', 'steps');
 		$comments = $recipe->comments;
 		$tags = $recipe->tags;
 		$recipe = new RecipeResource($recipe);
@@ -74,7 +74,10 @@ class RecipeController extends Controller {
 
 	public function create() {
 		$tags = Tag::orderBy('name')->get();
-		return Inertia::render('Recipes/Create', ['tags' => $tags, 'measurements' => Measurement::cases()]);
+		return Inertia::render(
+			'Recipes/Create',
+			['tags' => $tags, 'measurements' => Measurement::cases()]
+		);
 	}
 
 	/**
@@ -106,7 +109,7 @@ class RecipeController extends Controller {
 			if ($request->tags !== null) {
 				$recipe->tags()->sync($request->tags);
 			}
-			User::addReputation(auth()->user(), 1);
+			User::addReputationToUser(auth()->user(), 1);
 		});
 
 		return redirect()->route('recipes.index')->with('success', 'Recipe added successfully!');
@@ -116,30 +119,30 @@ class RecipeController extends Controller {
 		if ($recipe->user_id !== auth()->user()->id) {
 			return back()->withErrors('Operation not permitted.');
 		}
-		User::subtractReputation(auth()->user(), 1);
+		User::subtractReputationFromUser(auth()->user(), 1);
 		$recipe->delete();
 		return redirect()->route('recipes.index')->with('success', 'Recipe deleted successfully!');
 	}
 
-	public function edit($id) {
-		$recipe = Recipe::where('id', $id)->first()->load('user', 'comments.user', 'tags', 'ingredients', 'steps');
+	public function edit(Recipe $recipe) {
+		$recipe->load('user', 'comments.user', 'tags', 'ingredients', 'steps');
 
 		$recipe = new RecipeResource($recipe);
 		if ($recipe->user_id !== auth()->user()->id) {
 			return redirect()->route('recipes.index')->withErrors('You are not the owner of this recipe.');
 		}
 		$tags = Tag::orderBy('name', 'asc')->get();
-		return Inertia::render('Recipes/Edit', ['recipe' => $recipe, 'tags' => $tags]);
+		return Inertia::render('Recipes/Edit', ['recipe' => $recipe, 'tags' => $tags, 'measurements' => Measurement::cases()]);
 	}
 
 	public function search(Request $request) {
 		$term = $request->term;
 		$validated = $request->validate(['term' => 'required|max:64']);
-		$recipes = Inertia::scroll(fn() => Recipe::query()
+		$recipes = Inertia::scroll(fn () => Recipe::query()
 			->select('users.image_path', 'recipes.image_path', 'recipes.*', 'users.username')
 			->join('users', 'users.id', '=', 'recipes.user_id')
-			->where('recipes.title', 'LIKE', '%' . $validated['term'] . '%')
-			->orWhere('users.username', 'LIKE', $validated['term'] . '%')
+			->whereLike('recipes.title', $validated['term'])
+			->orWhereLike('users.username', $validated['term'])
 			->with(
 				[
 					'user',
@@ -151,7 +154,7 @@ class RecipeController extends Controller {
 					},
 					'tags']
 			)
-			->orderBy('recipes.created_at', 'DESC')
+			->orderByDesc('recipes.created_at')
 			->paginate(15));
 		$users = User::query()
 			->select('image_path', 'username', 'id', 'reputation')
@@ -161,6 +164,9 @@ class RecipeController extends Controller {
 		return Inertia::render('Recipes/Search', ['recipes' => $recipes, 'users' => $users]);
 	}
 
+	/**
+	 * @throws \Throwable
+	 */
 	public function update(Request $request) {
 		if (isset($request->image)) {
 			$image_path = $request->image->store("recipes", 'public');
@@ -185,14 +191,14 @@ class RecipeController extends Controller {
 
 		DB::transaction(function () use ($request, $validated, $recipe): void {
 			$recipe->update($validated);
-			$recipe->ingredients()->delete();
+			$recipe->ingredients()->detach();
 			$recipe->steps()->delete();
 			Ingredient::addIngredientsToRecipe($recipe, $request);
 			Step::addStepsToRecipe($recipe, $request);
 			if ($request->tags !== null) {
 				$recipe->tags()->sync($request->tags);
 			}
-			User::addReputation(auth()->user(), 1);
+			User::addReputationToUser(auth()->user(), 1);
 		});
 		// Updated the recipe information
 		$recipe->refresh();

@@ -72,6 +72,11 @@ Route::controller(UserController::class)->group(function (): void {
 	Route::get('/users/{user}', 'show')->name('users.show');
 });
 
+Route::middleware('auth')->controller(CommentController::class)->group(function (): void {
+	Route::post('/recipes/{recipe}', [CommentController::class, 'store'])->name('comments.store');
+	Route::delete('/comment/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+});
+
 Route::middleware('auth')->controller(RecipeController::class)->group(function (): void {
 	Route::post('/recipes', 'store')->name('recipes.store');
 	Route::get('/recipes/create', 'create')->name('recipes.create');
@@ -84,6 +89,7 @@ Route::middleware('auth')->controller(RecipeController::class)->group(function (
 
 Route::middleware('auth')->controller(IngredientController::class)->group(function (): void {
 	Route::get('/ingredients/searchByTerm/{term}', 'searchByTerm')->name('ingredients.searchByTerm');
+
 });
 
 Route::controller(RecipeController::class)->group(function (): void {
@@ -92,11 +98,6 @@ Route::controller(RecipeController::class)->group(function (): void {
 	Route::get('/recipes/{recipe}', 'show')->name('recipes.show');
 });
 
+Route::get('/games', fn () => Inertia::render('ComingSoon'))->name('games.index');
 
-Route::post('/recipes/{recipe}', [CommentController::class, 'store'])->name('comments.store');
-Route::delete('/comment/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
-
-
-Route::get('/games', fn() => Inertia::render('ComingSoon'))->name('games.index');
-
-Route::get('/games/*', fn() => Inertia::render('ComingSoon'));
+Route::get('/games/*', fn () => Inertia::render('ComingSoon'));

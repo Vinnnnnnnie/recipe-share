@@ -4,22 +4,18 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
-use App\Models\Recipe;
 use App\Models\Ingredient;
+use Illuminate\Database\Seeder;
 
-class IngredientSeeder extends Seeder
-{
-    /**
-     * Run the database seeds.
-     */
-    public function run(): void
-    {
-//        $recipes = Recipe::all();
+class IngredientSeeder extends Seeder {
+	/**
+	 * Run the database seeds.
+	 */
+	public function run(): void {
+		//        $recipes = Recipe::all();
 
-        // Ingredient is seeded in Recipe Seeder can maybe one day bring it back
-        Ingredient::factory()->count(10)->create();
-//        Ingredient::factory()->count(count($recipes)*4)->create();
-    }
+		// Ingredient is seeded in Recipe Seeder can maybe one day bring it back
+		Ingredient::factory()->count(10)->create();
+		//        Ingredient::factory()->count(count($recipes)*4)->create();
+	}
 }

@@ -11,9 +11,10 @@ use Illuminate\Http\Request;
 
 class CommentController extends Controller {
 	public function store(Request $request) {
+		$comment_max_length = Comment::COMMENT_MAX_LENGTH;
 		$request->validate([
 			'recipe_id' => 'required|exists:recipes,id',
-			'comment' => 'required|string|max:1000',
+			'comment' => "required|string|max:$comment_max_length",
 		]);
 
 		Comment::create([
@@ -21,18 +22,18 @@ class CommentController extends Controller {
 			'user_id' => auth()->user()->id,
 			'comment' => $request->input('comment'),
 		]);
-		User::addReputation(auth()->user(), 1);
-		$recipeOwner = Recipe::find($request->input('recipe_id'), 'user_id');
-		User::addReputation($recipeOwner->user_id, 1);
+		User::addReputationToUser(auth()->user(), 1);
+		$recipe_owner = Recipe::find($request->input('recipe_id'), 'user_id');
+		User::addReputationToUser($recipe_owner->user_id, 1);
 
 		return redirect()->back()->with('success', 'Comment added successfully!');
 	}
 
 	public function destroy(Comment $comment) {
 		if ($comment->user_id === auth()->user()->id) {
-			User::subtractReputation($comment->user_id, 1);
-			$recipeOwner = Recipe::find($comment->recipe_id, 'user_id');
-			User::subtractReputation($recipeOwner->user_id, 1);
+			User::subtractReputationFromUser($comment->user_id, 1);
+			$recipe_owner = Recipe::find($comment->recipe_id, 'user_id');
+			User::subtractReputationFromUser($recipe_owner->user_id, 1);
 
 			$comment->delete();
 			return response()->json('Comment deleted!');

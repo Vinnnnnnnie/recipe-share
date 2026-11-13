@@ -31,7 +31,6 @@ class Ingredient extends Model {
 	}
 
 	public static function addIngredientsToRecipe(Recipe $recipe, Request $request): \Illuminate\Http\JsonResponse {
-
 		// Validation
 		$validated = $request->validate(
 			[
@@ -41,7 +40,8 @@ class Ingredient extends Model {
 				'ingredients.*.measurement' => [Rule::enum(Measurement::class)],
 			],
 			[
-				'ingredients.required|min:1' => 'You must have 1 ingredient.',
+				'ingredients.required' => 'You must have 1 ingredient.',
+				'ingredients.min:1' => 'You must have at least 1 ingredient.',
 				'ingredients.*.name' => 'Ingredients cannot be greater than 64 characters.',
 			]
 		);
@@ -50,16 +50,7 @@ class Ingredient extends Model {
 		$counter = 0;
 		foreach ($validated['ingredients'] as $ingredient) {
 			// Does ingredient already exist?
-			if (Ingredient::where($ingredient['name'], 'name')->doesntExist()) {
-				// If it doesn't, make it
-				$ingredient_model = Ingredient::create(
-					[
-						'name' => $ingredient['name'],
-					]
-				);
-			}
-			// Find the ingredient
-			$ingredient_model = Ingredient::where('name', '=', $ingredient['name'])->get()->first();
+			$ingredient_model = Ingredient::firstOrCreate(['name' => $ingredient['name']]);
 
 			// Attach the recipe to the pivot table and add the additional info
 			$ingredient_model->recipes()->attach($recipe->id, [

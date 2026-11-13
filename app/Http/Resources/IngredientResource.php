@@ -10,7 +10,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * @mixin Ingredient
  */
 class IngredientResource extends JsonResource {
-
 	/**
 	 * Transform the resource into an array.
 	 *

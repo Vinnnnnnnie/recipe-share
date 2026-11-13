@@ -10,17 +10,15 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 /**
  * @extends Factory<Step>
  */
-class StepFactory extends Factory
-{
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
-    public function definition(): array
-    {
-        return [
-            'step' => fake()->text(random_int(20, 50)),
-        ];
-    }
+class StepFactory extends Factory {
+	/**
+	 * Define the model's default state.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function definition(): array {
+		return [
+			'step' => fake()->text(random_int(20, 50)),
+		];
+	}
 }

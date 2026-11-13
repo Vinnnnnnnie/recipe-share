@@ -13,8 +13,8 @@ enum Measurement: string {
 	case Tablespoon = 'tbsp';
 	case Cup = 'cup';
 	case Whole = 'whole';
-	case None = 'none';
-	case Ounce = 'oZ';
+	case None = '';
+	case Ounce = 'oz';
 
 	public static function all(): array {
 		return self::cases();
