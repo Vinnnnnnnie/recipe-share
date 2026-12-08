@@ -22,9 +22,11 @@ class Step extends Model {
 				'steps.*.step' => 'required|string|max:255|min:3',
 			],
 			[
-				'steps.required' => 'You must have 1 step.',
-				'steps.min:1' => 'You must have 1 step.',
-				'steps.*.step' => 'Your steps must be between 3-255 characters.',
+				'steps.required' => 'Please add at least one step.',
+				'steps.min' => 'Please add at least one step.',
+				'steps.*.step.required' => 'Please enter a step.',
+				'steps.*.step.min' => 'A step must be at least 3 characters.',
+				'steps.*.step.max' => 'A step cannot be longer than 255 characters.',
 			]
 		);
 		$counter = 0;

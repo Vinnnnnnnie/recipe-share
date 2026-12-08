@@ -15,6 +15,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Throwable;
 
 class RecipeController extends Controller {
 	//
@@ -81,7 +82,7 @@ class RecipeController extends Controller {
 	}
 
 	/**
-	 * @throws \Throwable
+	 * @throws Throwable
 	 */
 	public function store(Request $request) {
 		// Image upload
@@ -115,12 +116,23 @@ class RecipeController extends Controller {
 		return redirect()->route('recipes.index')->with('success', 'Recipe added successfully!');
 	}
 
+	/**
+	 * @throws Throwable
+	 */
 	public function destroy(Recipe $recipe) {
 		if ($recipe->user_id !== auth()->user()->id) {
 			return back()->withErrors('Operation not permitted.');
 		}
+
+		DB::transaction(function () use ($recipe): void {
+			$ingredient_ids = $recipe->ingredients()->pluck('ingredients.id');
+			$recipe->ingredients()->detach();
+			Ingredient::deleteOrphaned($ingredient_ids);
+			$recipe->delete();
+		});
+
 		User::subtractReputationFromUser(auth()->user(), 1);
-		$recipe->delete();
+
 		return redirect()->route('recipes.index')->with('success', 'Recipe deleted successfully!');
 	}
 
@@ -165,7 +177,7 @@ class RecipeController extends Controller {
 	}
 
 	/**
-	 * @throws \Throwable
+	 * @throws Throwable
 	 */
 	public function update(Request $request) {
 		if (isset($request->image)) {
@@ -191,9 +203,11 @@ class RecipeController extends Controller {
 
 		DB::transaction(function () use ($request, $validated, $recipe): void {
 			$recipe->update($validated);
+			$previous_ingredient_ids = $recipe->ingredients()->pluck('ingredients.id');
 			$recipe->ingredients()->detach();
 			$recipe->steps()->delete();
 			Ingredient::addIngredientsToRecipe($recipe, $request);
+			Ingredient::deleteOrphaned($previous_ingredient_ids);
 			Step::addStepsToRecipe($recipe, $request);
 			if ($request->tags !== null) {
 				$recipe->tags()->sync($request->tags);

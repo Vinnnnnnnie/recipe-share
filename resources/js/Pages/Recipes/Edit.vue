@@ -1,14 +1,15 @@
 <script setup>
-import { Form, Head, useForm, usePage } from '@inertiajs/vue3';
+import {Form, Head, useForm, usePage} from '@inertiajs/vue3';
 import RecipeLayout from '../Components/RecipeLayout.vue';
-import { ref, computed, watch } from 'vue';
-import { showToast } from '../../Composables/useToast';
-import { ArrowUpIcon, ArrowDownIcon, XCircleIcon, XMarkIcon, PlusCircleIcon, PlusIcon } from '@heroicons/vue/16/solid';
+import {computed, ref, watch} from 'vue';
+import {showToast} from '../../Composables/useToast';
 import IngredientEditor from '../Components/IngredientEditor.vue';
 import StepEditor from '../Components/StepEditor.vue';
+
 const props = defineProps({
     recipe: Object,
     tags: Array,
+    measurements: Array,
 })
 
 const page = usePage();
@@ -106,7 +107,7 @@ watch(form.errors, (errors)=> {
                 <div class="flex flex-col gap-2">
                     <label for="ingredients" class='form-label'>Ingredients</label>
                     <p v-if="form.errors.ingredients" class="text-red-500">{{form.errors.ingredients}}</p>
-                    <IngredientEditor :ingredients="recipe.ingredients"></IngredientEditor>
+                    <IngredientEditor :ingredients="recipe.ingredients" :measurements></IngredientEditor>
                 </div>
 
                 <!-- Steps -->

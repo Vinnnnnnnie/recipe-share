@@ -13,30 +13,25 @@ class RecipeTest extends TestCase {
 	use RefreshDatabase;
 	protected $seed = true;
 
-	public function test_recipes_can_be_deleted(): void {
-		// $this->seed();
-		// $user = User::factory()->createOne();
-
-		$recipe = Recipe::factory()->create();
+	public function testRecipesCanBeDeleted(): void {
+		$user = User::factory()->create();
+		$recipe = Recipe::factory()->create(['user_id' => $user->id]);
 		$recipe->delete();
 		$this->assertModelMissing($recipe);
 
 	}
 
-	public function test_recipes_can_be_created(): void {
-		// $user = User::factory()->createOne();
-
-		// $recipe = Recipe::factory()->create(['user_id' => $user->id]);
-		$recipe = Recipe::factory()->create();
+	public function testRecipesCanBeCreated(): void {
+		$user = User::factory()->create();
+		$recipe = Recipe::factory()->create(['user_id' => $user->id]);
 
 		$this->assertModelExists($recipe);
 
 	}
 
-	public function test_recipes_can_be_updated(): void {
-		// $user = User::factory()->createOne();
-
-		$recipe = Recipe::factory()->create();
+	public function testRecipesCanBeUpdated(): void {
+		$user = User::factory()->create();
+		$recipe = Recipe::factory()->create(['user_id' => $user->id]);
 		$recipe->update(
 			[
 				'title' => 'Recipe that has been updated',
@@ -48,25 +43,25 @@ class RecipeTest extends TestCase {
 
 	}
 
-	public function test_recipes_can_be_saved(): void {
+	public function testRecipesCanBeSaved(): void {
 		$user = User::factory()->create();
 		$owner = User::factory()->create();
-		$recipeToSave = Recipe::factory()->create(['user_id' => $owner->id]);
-		$response = $this->actingAs($user)->post(route('users.addSavedRecipe', ['recipe' => $recipeToSave]));
+		$recipe_to_save = Recipe::factory()->create(['user_id' => $owner->id]);
+		$response = $this->actingAs($user)->post(route('users.addSavedRecipe', ['recipe' => $recipe_to_save]));
 		$response->assertStatus(200);
 		$response->assertContent('"Added to your saved recipes!"');
 	}
 
-	public function test_recipes_can_be_unsaved(): void {
+	public function testRecipesCanBeUnsaved(): void {
 		$user = User::factory()->create();
 		$owner = User::factory()->create();
-		$recipeToSave = Recipe::factory()->create(['user_id' => $owner->id]);
-		$response = $this->actingAs($user)->delete(route('users.removeSavedRecipe', ['recipe' => $recipeToSave]));
+		$recipe_to_save = Recipe::factory()->create(['user_id' => $owner->id]);
+		$response = $this->actingAs($user)->delete(route('users.removeSavedRecipe', ['recipe' => $recipe_to_save]));
 		$response->assertStatus(200);
 		$response->assertContent('"Removed from your saved recipes!"');
 	}
 
-	public function test_show_returns_recipe(): void {
+	public function testRecipesCanBeRecipe(): void {
 		$user = User::factory()->createOne();
 
 		$recipe = Recipe::factory()->create();
@@ -75,13 +70,13 @@ class RecipeTest extends TestCase {
 		$response->assertSee($recipe->title);
 	}
 
-	public function test_edit_recipe(): void {
+	public function testEditRecipe(): void {
 		$user = User::factory()->create();
 		$recipe = Recipe::factory()->create(['user_id' => $user->id]);
 		$response = $this->actingAs($user)->get(route('recipes.edit', ['recipe' => $recipe]));
 		$response->assertStatus(200);
 	}
-	public function test_search_returns_recipe(): void {
+	public function testSearchReturnsRecipe(): void {
 		$user = User::factory()->createOne();
 		$title = 'Search term you cant guess';
 		Recipe::factory()->create([

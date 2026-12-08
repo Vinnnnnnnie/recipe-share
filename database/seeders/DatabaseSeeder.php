@@ -15,8 +15,8 @@ class DatabaseSeeder extends Seeder {
 	public function run(): void {
 		// User::factory(10)->create();
 		$this->call(UserSeeder::class);
-		$this->call(RecipeSeeder::class);
 		$this->call(IngredientSeeder::class);
+		$this->call(RecipeSeeder::class);
 		$this->call(StepSeeder::class);
 		$this->call(TagSeeder::class);
 		$this->call(CommentSeeder::class);

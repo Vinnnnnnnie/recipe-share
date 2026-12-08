@@ -40,9 +40,14 @@ class Ingredient extends Model {
 				'ingredients.*.measurement' => [Rule::enum(Measurement::class)],
 			],
 			[
-				'ingredients.required' => 'You must have 1 ingredient.',
-				'ingredients.min:1' => 'You must have at least 1 ingredient.',
-				'ingredients.*.name' => 'Ingredients cannot be greater than 64 characters.',
+				'ingredients.required' => 'Please add at least one ingredient.',
+				'ingredients.min' => 'Please add at least one ingredient.',
+				'ingredients.*.name.required' => 'Please enter an ingredient name.',
+				'ingredients.*.name.max' => 'Ingredient names cannot be longer than 64 characters.',
+				'ingredients.*.quantity.required' => 'Please enter a quantity.',
+				'ingredients.*.quantity.numeric' => 'Quantity must be a number.',
+				'ingredients.*.quantity.min' => 'Quantity cannot be negative.',
+				'ingredients.*.measurement' => 'Please choose a unit.',
 			]
 		);
 
@@ -65,9 +70,23 @@ class Ingredient extends Model {
 	}
 
 	public static function searchByTerm(string $term): Collection {
-		return Ingredient::select("id", "name", 'quantity', 'measurement', 'order')
-			->where("name", "LIKE", "%{$term}%")
-			->join('recipe_ingredient', 'ingredients.id', '=', 'recipe_ingredient.ingredient_id')
+		return Ingredient::query()
+			->select('id', 'name')
+			->where('name', 'LIKE', "%{$term}%")
+			->orderBy('name')
+			->limit(10)
 			->get();
+	}
+
+	/**
+	 * Delete the given ingredients that are no longer linked to any recipe.
+	 * todo: this is bad I think.
+	 * @param Collection<int, int> $ids
+	 */
+	public static function deleteOrphaned(Collection $ids): void {
+		Ingredient::query()
+			->whereIn('id', $ids)
+			->doesntHave('recipes')
+			->delete();
 	}
 }

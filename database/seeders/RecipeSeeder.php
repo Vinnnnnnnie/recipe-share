@@ -14,20 +14,21 @@ class RecipeSeeder extends Seeder {
 	 * Run the database seeds.
 	 */
 	public function run(): void {
-		$ingredients = Ingredient::factory()->count(7)->create();
+		$ingredients = Ingredient::all();
+
 		Recipe::factory()
 			->count(20)
 			->create()
-			->each(function (Recipe $recipe) use ($ingredients) {
-				$pivotData = [];
+			->each(function (Recipe $recipe) use ($ingredients): void {
+				$pivot_data = [];
 				foreach ($ingredients as $index => $ingredient) {
-					$pivotData[$ingredient->id] = [
+					$pivot_data[$ingredient->id] = [
 						'order' => $index,
 						'quantity' => random_int(1, 500),
 						'measurement' => fake()->randomElement(Measurement::class),
 					];
 				}
-				$recipe->ingredients()->attach($pivotData);
+				$recipe->ingredients()->attach($pivot_data);
 			});
 
 	}

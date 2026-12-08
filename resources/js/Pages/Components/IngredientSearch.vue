@@ -1,47 +1,50 @@
 <script setup>
-import {ref} from "vue";
-import {usePage} from "@inertiajs/vue3";
+import {ref, useId} from "vue";
 
-const page = usePage();
-const term = ref('');
+defineProps({
+  input: { type: Object, required: true },
+});
+
+const id = useId();
+const inputId = `ingredient-input-${id}`;
+const listId = `ingredient-list-${id}`;
 const ingredients = ref([]);
+
 async function searchIngredients(term) {
-  console.log('Term:', term);
-  if (!term)
+  if (!term) {
+    ingredients.value = [];
     return;
-  try {
-    let response = await fetch(route('ingredients.searchByTerm', term), {
-      method: 'Get',
-      headers: {
-        _token: page.props.csrf_token,
-      }
-    })
-    if (!response.ok) {
-      console.log('Ingredient not found, new will be created');
-    }
-    ingredients.value = await response.json();
   }
-  catch(error) {
-    console.log('Error searching: ',error);
+  try {
+    const response = await fetch(route("ingredients.searchByTerm", term));
+    if (response.ok) {
+      ingredients.value = await response.json();
+    }
+  } catch (error) {
+    console.log("Error searching: ", error);
   }
 }
 </script>
 
 <template>
   <div class="flex flex-col w-full gap-1">
-    <label for="name">Ingredient</label>
+    <label :for="inputId">Ingredient</label>
     <input
-        v-model="term"
-        list="ingredient-list"
-        name="ingredients[]"
-        @keyup="searchIngredients(term)"
-        class='bg-gray-200 dark:bg-gray-800 p-2  w-full invalid:border-1 invalid:border-red-500'
+        v-model="input.name"
+        :id="inputId"
+        :list="listId"
+        @input="searchIngredients($event.target.value)"
+        class="bg-gray-200 dark:bg-gray-800 p-2 w-full invalid:border-1 invalid:border-red-500"
         maxlength="64"
         minlength="1"
-        required/>
-    <!--        <IngredientDatalist/>-->
-    <datalist id="ingredient-list">
-      <option v-for="ingredient in ingredients" :value="ingredient.id">{{ ingredient.name }}</option>
+        required />
+    <datalist :id="listId">
+      <option
+          v-for="ingredient in ingredients"
+          :key="ingredient.id"
+          :value="ingredient.name">
+        {{ ingredient.name }}
+      </option>
     </datalist>
   </div>
 </template>

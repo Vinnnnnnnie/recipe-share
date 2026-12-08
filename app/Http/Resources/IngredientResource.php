@@ -25,9 +25,9 @@ class IngredientResource extends JsonResource {
 		return [
 			'id' => $this->id,
 			'name' => $this->name,
-			'quantity' => $this->pivot?->quantity,
-			'measurement' => $this->pivot?->measurement,
-			'order' => $this->pivot?->order,
+			'quantity' => $this->whenPivotLoaded('recipe_ingredient', fn (): mixed => $this->pivot->quantity),
+			'measurement' => $this->whenPivotLoaded('recipe_ingredient', fn (): mixed => $this->pivot->measurement),
+			'order' => $this->whenPivotLoaded('recipe_ingredient', fn (): mixed => $this->pivot->order),
 		];
 	}
 }
